@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-mode="dark" data-accent="violet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReadmeRank - README 评分专家</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- 头部 -->
+    <header>
+      <h1>📊 ReadmeRank</h1>
+      <p class="subtitle">给开源项目的 README 打分，获取专业改进建议</p>
+      <div class="theme-panel">
+        <div class="theme-row">
+          <span class="theme-row-label">模式</span>
+          <button class="mode-btn active" data-m="dark" onclick="setMode('dark')">🌙 夜间</button>
+          <button class="mode-btn" data-m="light" onclick="setMode('light')">☀️ 日间</button>
+        </div>
+        <div class="theme-row">
+          <span class="theme-row-label">主题色</span>
+          <div class="accent-dot active" data-a="violet" title="紫罗兰" onclick="setAccent('violet')"></div>
+          <div class="accent-dot" data-a="cyan" title="赛博青" onclick="setAccent('cyan')"></div>
+          <div class="accent-dot" data-a="aurora" title="极光绿" onclick="setAccent('aurora')"></div>
+          <div class="accent-dot" data-a="sunset" title="日落橙" onclick="setAccent('sunset')"></div>
+          <div class="accent-dot" data-a="rose" title="玫瑰粉" onclick="setAccent('rose')"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- API Key 配置区 -->
+    <section class="api-key-section">
+      <div class="api-key-wrapper">
+        <label for="apiKeyInput">🔑 DeepSeek API Key</label>
+        <div class="api-key-input-row">
+          <input
+            type="password"
+            id="apiKeyInput"
+            placeholder="sk-xxxxxxxxxxxxxxxx"
+            autocomplete="off"
+          />
+          <button class="toggle-visibility-btn" onclick="toggleApiKeyVisibility()" id="visibilityBtn">👁</button>
+        </div>
+        <p class="api-key-hint">Key 仅保存在本地浏览器，不会上传到任何服务器（除 DeepSeek API 调用外）</p>
+      </div>
+    </section>
+
+    <!-- 输入区 -->
+    <section class="input-section">
+      <div class="input-wrapper">
+        <input
+          type="text"
+          id="repoInput"
+          placeholder="输入 GitHub 仓库地址，例如: https://github.com/vuejs/vue"
+          autocomplete="off"
+        />
+        <button id="analyzeBtn" onclick="analyzeRepo()">
+          🔍 开始评分
+        </button>
+      </div>
+      <div class="examples">
+        <span>试试这些：</span>
+        <a href="#" onclick="fillExample('https://github.com/vuejs/vue')">vuejs/vue</a>
+        <a href="#" onclick="fillExample('https://github.com/torvalds/linux')">torvalds/linux</a>
+        <a href="#" onclick="fillExample('https://github.com/microsoft/vscode')">microsoft/vscode</a>
+      </div>
+    </section>
+
+    <!-- 加载状态 -->
+    <div id="loading" class="loading hidden">
+      <div class="spinner"></div>
+      <p>正在分析 README 内容，请稍候...</p>
+    </div>
+
+    <!-- 错误提示 -->
+    <div id="errorBox" class="error-box hidden"></div>
+
+    <!-- 结果展示 -->
+    <div id="resultSection" class="result-section hidden">
+
+      <!-- 总分卡片 -->
+      <div class="total-score-card">
+        <h2 id="repoName" class="repo-name"></h2>
+        <div class="score-circle" id="scoreCircle">
+          <span class="score-number" id="totalScore">--</span>
+          <span class="score-label">总分 / 50</span>
+        </div>
+        <p class="summary-text" id="summaryText"></p>
+      </div>
+
+      <!-- 分项评分 -->
+      <div class="scores-grid">
+        <div class="score-card">
+          <div class="card-header">📝 完整性</div>
+          <div class="card-score" id="score-completeness">--</div>
+          <div class="card-reason" id="reason-completeness"></div>
+        </div>
+        <div class="score-card">
+          <div class="card-header">📖 可读性</div>
+          <div class="card-score" id="score-readability">--</div>
+          <div class="card-reason" id="reason-readability"></div>
+        </div>
+        <div class="score-card">
+          <div class="card-header">🎓 专业性</div>
+          <div class="card-score" id="score-professionalism">--</div>
+          <div class="card-reason" id="reason-professionalism"></div>
+        </div>
+        <div class="score-card">
+          <div class="card-header">💡 示例丰富度</div>
+          <div class="card-score" id="score-examples">--</div>
+          <div class="card-reason" id="reason-examples"></div>
+        </div>
+        <div class="score-card">
+          <div class="card-header">🎨 视觉排版</div>
+          <div class="card-score" id="score-visual">--</div>
+          <div class="card-reason" id="reason-visual"></div>
+        </div>
+      </div>
+
+      <!-- 优缺点 -->
+      <div class="analysis-row">
+        <div class="analysis-card strengths-card">
+          <h3>✅ 优点</h3>
+          <ul id="strengthsList"></ul>
+        </div>
+        <div class="analysis-card weaknesses-card">
+          <h3>⚠️ 不足</h3>
+          <ul id="weaknessesList"></ul>
+        </div>
+      </div>
+
+      <!-- 改进建议 -->
+      <div class="suggestions-card">
+        <h3>🚀 改进建议</h3>
+        <ul id="suggestionsList"></ul>
+      </div>
+
+      <!-- README 预览 -->
+      <details class="readme-preview">
+        <summary><span>📄 查看 README 原文预览（前500字符）</span></summary>
+        <pre id="readmePreviewContent"></pre>
+      </details>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+      <p>Powered by DeepSeek API · ReadmeRank v1.0</p>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

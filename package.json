@@ -1,0 +1,14 @@
+{
+  "name": "readmerank",
+  "version": "1.0.0",
+  "description": "给开源项目的 README 打分并给出改进建议",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["readme", "github", "scoring", "deepseek", "ai"],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
